@@ -181,14 +181,14 @@ packages:
     description: flutter
     source: sdk
     version: "0.0.0"
-  giphy_flutter_sdk:
+  giphy_picker:
     dependency: "direct main"
     description:
-      name: giphy_flutter_sdk
-      sha256: "5fe1ad52bbfb1ab5bc9a8882cad45d9b50b36199f35b1a92bfa9f6a8e490f65e"
+      name: giphy_picker
+      sha256: "56de5f9fbc9a067f33f8311311e78004f2629fb1c924c788c9d268f98193b89d"
       url: "https://pub.dev"
     source: hosted
-    version: "1.0.5"
+    version: "3.0.2"
   http:
     dependency: "direct main"
     description:
