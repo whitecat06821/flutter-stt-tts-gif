@@ -128,7 +128,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
   final SpeechToText _speechToText = SpeechToText();
   final FlutterTts _flutterTts = FlutterTts();
   bool _speechEnabled = false;
-  
+
   @override
   void initState() {
     super.initState();
@@ -146,7 +146,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     _initTts();
     _checkPermission();
   }
-  
+
   @override
   void dispose() {
     _pulseController.dispose();
@@ -224,10 +224,24 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
     await _flutterTts.speak(text);
   }
   
+  Future<void> _demoMode() async {
+    // Demo mode - simulate speech recognition
+    if (mounted) {
+      // Set demo text
+      context.read<AppState>().setTranscribedText('Hello World!');
+      
+      // Get and display a GIF
+      await _processTextAndGetGif('Hello World!');
+      
+      // Speak the text
+      await _speakText('Hello World!');
+    }
+  }
+  
   Future<void> _processTextAndGetGif(String text) async {
     try {
       // Use GIPHY API to get relevant GIFs
-      final apiKey = 'dc6zaTOxFJmzC'; // Public beta key
+      final apiKey = 'xUH7H58BVfIDqFH5PqsdLNTJHquHz3zf'; // Working API key
       final query = Uri.encodeComponent(text);
       final url = 'https://api.giphy.com/v1/gifs/search?api_key=$apiKey&q=$query&limit=50&rating=g';
       
@@ -265,7 +279,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
       }
     }
   }
-  
+
   @override
   Widget build(BuildContext context) {
     final appState = context.watch<AppState>();
@@ -355,7 +369,7 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
           ),
         ],
       ),
-      child: Column(
+        child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
           Icon(
@@ -385,23 +399,46 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
             textAlign: TextAlign.center,
           ),
           const SizedBox(height: 30),
-          ElevatedButton(
-            onPressed: _requestPermission,
-            style: ElevatedButton.styleFrom(
-              backgroundColor: const Color(0xFF6366F1),
-              foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(horizontal: 40, vertical: 15),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+            children: [
+              ElevatedButton(
+                onPressed: _requestPermission,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: const Color(0xFF6366F1),
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 15),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                ),
+                child: Text(
+                  isArabic ? 'منح الإذن' : 'Grant Permission',
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
-            ),
-                         child: Text(
-               isArabic ? 'منح الإذن' : 'Grant Permission',
-               style: const TextStyle(
-                 fontSize: 18,
-                 fontWeight: FontWeight.w600,
-               ),
-             ),
+              ElevatedButton(
+                onPressed: _demoMode,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.orange,
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 15),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                ),
+                child: Text(
+                  isArabic ? 'تجربة' : 'Demo',
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),
@@ -485,9 +522,33 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
         
         const SizedBox(height: 30),
         
+        // Demo Button (when no content)
+        if (appState.transcribedText.isEmpty && appState.currentGifUrl.isEmpty) ...[
+          ElevatedButton.icon(
+            onPressed: _demoMode,
+            icon: const Icon(Icons.play_circle_outline, color: Colors.white),
+            label: Text(
+              isArabic ? 'اضغط للتجربة' : 'Click to Demo',
+              style: const TextStyle(
+                fontSize: 18,
+                color: Colors.white,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+            style: ElevatedButton.styleFrom(
+              backgroundColor: Colors.orange.withValues(alpha: 0.8),
+              padding: const EdgeInsets.symmetric(horizontal: 30, vertical: 15),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(20),
+              ),
+            ),
+          ),
+          const SizedBox(height: 20),
+        ],
+        
         // Recording Status
         if (appState.isRecording) ...[
-          Text(
+            Text(
             isArabic ? 'جاري التسجيل...' : 'Recording...',
             style: const TextStyle(
               fontSize: 18,
@@ -548,6 +609,20 @@ class _HomePageState extends State<HomePage> with TickerProviderStateMixin {
                   ),
                 );
               },
+            ),
+          ),
+          
+          // Demo Button
+          IconButton(
+            onPressed: _demoMode,
+            icon: const Icon(
+              Icons.play_circle_outline,
+              color: Colors.white,
+              size: 40,
+            ),
+            style: IconButton.styleFrom(
+              backgroundColor: Colors.orange.withValues(alpha: 0.8),
+              padding: const EdgeInsets.all(20),
             ),
           ),
           
